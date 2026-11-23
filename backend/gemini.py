@@ -12,6 +12,8 @@ import time
 
 import httpx
 
+from . import access
+
 log = logging.getLogger("whats-cooking.gemini")
 
 # Google retires models fairly often. To switch without editing code, set GEMINI_MODEL
@@ -33,10 +35,11 @@ RETRY_STATUSES = {500, 502, 503, 504}
 class GeminiError(Exception):
     """Something went wrong. `message` is safe to show to users, `status` is the HTTP status to return."""
 
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str, code: str | None = None):
         super().__init__(message)
         self.status = status
         self.message = message
+        self.code = code  # a short name when the app should show the message in the person's own language
 
 
 def model_name() -> str:
@@ -93,7 +96,23 @@ async def generate_json(
     """Ask Gemini for an answer in the JSON shape described by `schema`. slow=True gives it longer (for Hindi, Kannada).
 
     budget (seconds) caps the whole call, retry included, for callers that may make a second call inside Vercel's limit.
+
+    Every AI request is counted here, against the invite code's daily limit and the daily cap for everyone
+    (backend/access.py). This is the only door to Gemini, so no feature can forget to count. If Gemini then fails,
+    the person gets their request back.
     """
+    try:
+        counted = await access.consume()
+    except access.Denied as denied:
+        raise GeminiError(denied.status, denied.message, denied.reason)
+    try:
+        return await _ask(prompt, schema, temperature, slow, budget)
+    except GeminiError:
+        await access.refund(counted)
+        raise
+
+
+async def _ask(prompt: str, schema: dict, temperature: float, slow: bool, budget: float | None) -> dict:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name()}:generateContent"
     headers = {
         "Content-Type": "application/json",

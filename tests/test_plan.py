@@ -417,7 +417,7 @@ def test_breakfast_ideas_change_between_requests():
 def test_states_without_regional_ideas_still_get_a_breakfast_idea():
     from backend import plan
 
-    text = plan.build_prompt(4, {"state": "Kerala", "region": None, "diet": "veg"}, [], rng=FakeRng(0.99))
+    text = plan.build_prompt(4, {"state": "Punjab", "region": None, "diet": "veg"}, [], rng=FakeRng(0.99))
     assert "Today build it around: a dosa or another fermented-batter pancake" in text
 
 

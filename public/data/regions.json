@@ -83,6 +83,241 @@
           "kotte kadubu (steamed idli in jackfruit leaf)"
         ]
       }
+    ],
+    "Maharashtra": [
+      {
+        "id": "mh-konkan",
+        "label": "Konkan (coastal Maharashtra)",
+        "dishes": "sol kadhi with steamed rice, vaal (field bean) usal, ghavan with coconut chutney, ukadiche modak, kothimbir vadi, bharli vangi",
+        "nonVegDishes": "kombdi vade (chicken curry with fried vade), bangda (mackerel) fry, surmai (kingfish) curry, bombil (Bombay duck) fry, prawn curry with coconut, sukat (dried fish) with bhakri",
+        "breakfasts": [
+          "ghavan with coconut chutney",
+          "amboli (fermented rice dosa) with chutney",
+          "kanda poha with fresh coconut",
+          "dhirde (rice-flour dosa) with chutney",
+          "usal with pav",
+          "upma with coconut"
+        ]
+      },
+      {
+        "id": "mh-desh",
+        "label": "Western Maharashtra (Pune, Kolhapur)",
+        "dishes": "zunka bhakri, pithla bhakri, varan bhaat with ghee, bharli vangi, aamti, puran poli, sabudana khichdi, thalipeeth",
+        "nonVegDishes": "Kolhapuri tambda rassa (red mutton or chicken curry) with bhakri, pandhra rassa, mutton sukka, kheema pav, egg curry",
+        "breakfasts": [
+          "kanda poha",
+          "sabudana khichdi",
+          "thalipeeth with curd",
+          "misal pav",
+          "upma",
+          "sheera"
+        ]
+      },
+      {
+        "id": "mh-vidarbha",
+        "label": "Vidarbha (Nagpur)",
+        "dishes": "Varhadi kadhi, patodi rassa, zunka bhakar, wade bhaat, sev bhaji, tarri poha, bharit",
+        "nonVegDishes": "saoji mutton curry, saoji chicken curry, egg curry with jowar bhakri, fish curry with jowar bhakri",
+        "breakfasts": [
+          "tarri poha",
+          "patodi with tea",
+          "poha with sev",
+          "thalipeeth with curd",
+          "upma",
+          "dal bhakri"
+        ]
+      }
+    ],
+    "Andhra Pradesh": [
+      {
+        "id": "ap-coastal",
+        "label": "Coastal Andhra (Godavari, Krishna)",
+        "dishes": "pappu (dal) with rice and ghee, gongura pachadi, gutti vankaya kura (stuffed brinjal curry), dosakaya pappu, pulihora, pulusu with rice, perugu annam (curd rice), bobbatlu",
+        "nonVegDishes": "chepala pulusu (fish tamarind stew), royyala iguru (prawn fry), kodi vepudu (chicken fry), natu kodi pulusu, gongura mamsam (mutton with sorrel leaves)",
+        "breakfasts": [
+          "pesarattu with upma and allam pachadi",
+          "idli with karam podi and sambar",
+          "punugulu with chutney",
+          "ghee karam dosa",
+          "attu (dosa) with chutney",
+          "upma with pachadi"
+        ]
+      },
+      {
+        "id": "ap-rayalaseema",
+        "label": "Rayalaseema (Kurnool, Anantapur)",
+        "dishes": "ragi sangati (ragi mudde) with pappu charu, jonna roti (jowar roti) with kura, ulavacharu, pappu with rice and ghee, karam-rich vegetable curries, uggani with mirchi bajji",
+        "nonVegDishes": "ragi sangati with natu kodi (country chicken) curry, Rayalaseema mutton curry, mutton kheema, fish vepudu",
+        "breakfasts": [
+          "uggani (puffed rice upma) with mirchi bajji",
+          "jonna rotte with karam podi",
+          "ragi dosa with chutney",
+          "idli with karam podi",
+          "pesarattu with allam pachadi",
+          "upma with pachadi"
+        ]
+      }
+    ],
+    "Tamil Nadu": [
+      {
+        "id": "tn-chettinad",
+        "label": "Chettinad (Karaikudi)",
+        "dishes": "vengaya (onion) sambar, kuzhambu with rice, vazhaipoo (banana flower) vadai, mor kuzhambu, vendakkai puli kuzhambu, kootu, kavuni arisi",
+        "nonVegDishes": "Chettinad chicken curry, mutton kola urundai, kozhi varuval, mutton chukka, meen kuzhambu, nandu (crab) masala",
+        "breakfasts": [
+          "kuzhi paniyaram",
+          "paal paniyaram",
+          "idli with chutney and sambar",
+          "kal dosai with kurma",
+          "idiyappam with kurma",
+          "kandharappam"
+        ]
+      },
+      {
+        "id": "tn-kongu",
+        "label": "Kongu (Coimbatore, Erode)",
+        "dishes": "arisi paruppu sadam (rice with dal and ghee), thengai sadam, ragi kali with keerai kuzhambu, thakkali (tomato) kuzhambu, onion sambar, kambu (pearl millet) koozh",
+        "nonVegDishes": "Kongu naatu kozhi (country chicken) kuzhambu, Kongu mutton chukka, milagu (pepper) kozhi, kozhi kuzhambu with ragi kali",
+        "breakfasts": [
+          "ragi dosai",
+          "kambu koozh",
+          "kuzhi paniyaram",
+          "idli with milagai podi",
+          "ven pongal with sambar",
+          "arisi upma"
+        ]
+      },
+      {
+        "id": "tn-delta",
+        "label": "Delta and coast (Thanjavur, Nagapattinam)",
+        "dishes": "Thanjavur sambar, mor kuzhambu, vazhaithandu (banana stem) kootu, keerai masiyal, vendhaya kuzhambu, urulai (potato) roast, curd rice",
+        "nonVegDishes": "meen (fish) kuzhambu with rice, meen varuval, eral (prawn) thokku, nandu masala, karuvadu (dried fish) kuzhambu",
+        "breakfasts": [
+          "idli with sambar",
+          "ven pongal with vadai",
+          "dosai with podi",
+          "idiyappam with coconut milk",
+          "puttu with kadalai curry",
+          "kuzhi paniyaram"
+        ]
+      }
+    ],
+    "Kerala": [
+      {
+        "id": "kl-north",
+        "label": "North Kerala (Malabar)",
+        "dishes": "puttu with kadala curry, avial, sambar, olan, thoran, moru curry, pathiri, unnakaya (stuffed banana fritters)",
+        "nonVegDishes": "Malabar chicken biryani, Malabar fish curry, pathiri with chicken curry, kozhi varuthathu, kallummakkaya (mussel) fry, kozhikodan fish fry",
+        "breakfasts": [
+          "puttu with kadala curry",
+          "pathiri with coconut chutney",
+          "idiyappam with veg kurma",
+          "dosa with sambar",
+          "appam with kadala curry",
+          "unnakaya"
+        ]
+      },
+      {
+        "id": "kl-central",
+        "label": "Central Kerala (Kottayam, Kochi)",
+        "dishes": "appam with vegetable stew, avial, olan, erissery (pumpkin and beans), pachadi, sambar, thoran, kalan",
+        "nonVegDishes": "Kottayam-style meen curry with kudampuli, karimeen pollichathu, Kuttanad duck roast, chicken stew with appam, egg roast, fish molee",
+        "breakfasts": [
+          "appam with vegetable stew",
+          "puttu with kadala curry",
+          "idiyappam with egg or veg curry",
+          "dosa with sambar",
+          "kappa (tapioca) puzhukku",
+          "pazham pori"
+        ]
+      },
+      {
+        "id": "kl-south",
+        "label": "South Kerala (Travancore)",
+        "dishes": "kappa (tapioca) puzhukku, puttu with kadala curry, parippu with pappadam, pulissery, olan, avial, sambar, thoran",
+        "nonVegDishes": "kappa with meen (fish) curry, Nadan chicken curry, egg roast, fish molee, meen peera (fish with coconut)",
+        "breakfasts": [
+          "puttu with kadala curry",
+          "idiyappam with egg curry",
+          "appam with vegetable stew",
+          "kappa with chutney",
+          "dosa with sambar",
+          "upma with banana"
+        ]
+      }
+    ],
+    "Gujarat": [
+      {
+        "id": "gj-saurashtra",
+        "label": "Saurashtra (Kathiawad)",
+        "dishes": "bajra rotla with ringan (brinjal) olo, sev tameta, lasaniya bataka, dal dhokli, kadhi khichdi, thepla, bhakri with chaas, gathiya",
+        "nonVegDishes": "Kathiawadi chicken curry with bajra rotla, egg curry with rotla",
+        "breakfasts": [
+          "thepla with chundo and curd",
+          "bajra rotla with butter and jaggery",
+          "gathiya with chutney",
+          "khaman with chutney",
+          "handvo"
+        ]
+      },
+      {
+        "id": "gj-north",
+        "label": "North Gujarat (Ahmedabad, Mehsana)",
+        "dishes": "undhiyu (seasonal), dal bhat shaak rotli, khichdi kadhi, dhokla, khandvi, muthiya, fafda, shrikhand",
+        "nonVegDishes": "egg curry with rotli, chicken curry (Ahmedabad home-style)",
+        "breakfasts": [
+          "khaman dhokla with chutney",
+          "thepla with chundo",
+          "fafda with jalebi",
+          "muthiya with tea",
+          "khakhra with curd",
+          "handvo"
+        ]
+      },
+      {
+        "id": "gj-south",
+        "label": "South Gujarat (Surat)",
+        "dishes": "Surti undhiyu, ponk (tender jowar) vada, locho, surti sev khamani, rasawala muthiya, dal bhat shaak rotli, ghari (sweet)",
+        "nonVegDishes": "Surti chicken curry, patra ni machhi (fish steamed in banana leaf), egg curry, Surti fish fry",
+        "breakfasts": [
+          "locho with sev",
+          "surti khaman",
+          "poha with sev",
+          "handvo",
+          "thepla with curd",
+          "idada (steamed rice cake) with chutney"
+        ]
+      }
+    ],
+    "West Bengal": [
+      {
+        "id": "wb-south",
+        "label": "South Bengal (Kolkata)",
+        "dishes": "shukto, aloo posto, begun bhaja, cholar dal with luchi, labra, ghonto, dhokar dalna, mochar ghonto, khichuri with beguni, aloo dum",
+        "nonVegDishes": "macher jhol (rohu fish curry), ilish (hilsa) bhapa or paturi, chingri (prawn) malaikari, kosha mangsho (slow-cooked mutton), Kolkata chicken biryani, egg curry",
+        "breakfasts": [
+          "luchi with aloor dom",
+          "kochuri with cholar dal",
+          "chirer pulao",
+          "ghugni with muri",
+          "toast with omelette",
+          "cholar dal with luchi"
+        ]
+      },
+      {
+        "id": "wb-north",
+        "label": "North Bengal (Darjeeling, Siliguri)",
+        "dishes": "momos with chutney, thukpa (noodle soup), gundruk soup (fermented greens), sel roti, dal bhat with saag, aloo dum, thenthuk",
+        "nonVegDishes": "chicken momos with chutney, chicken thukpa, egg thukpa, chicken curry with rice, fish curry with rice",
+        "breakfasts": [
+          "sel roti with aloo dum",
+          "momos with chutney",
+          "thukpa",
+          "puri with aloo dum",
+          "phapar (buckwheat) roti with saag",
+          "toast with egg"
+        ]
+      }
     ]
   },
   "diets": [

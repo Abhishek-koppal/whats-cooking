@@ -123,7 +123,7 @@ def test_nonveg_prompt_allows_meat(client, sent):
 
 def test_state_without_sub_regions_still_works(client, sent):
     sent.reply = gemini_ok(GOOD)
-    assert post(client, state="Kerala", region=None).status_code == 200
+    assert post(client, state="Punjab", region=None).status_code == 200
     assert "jolada rotti" not in sent.prompt
 
 

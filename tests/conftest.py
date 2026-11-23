@@ -45,6 +45,12 @@ def sent(monkeypatch):
     return spy
 
 
+@pytest.fixture(autouse=True)
+def open_app(monkeypatch):
+    """Most tests are about recipes, not logins, so the app is open. tests/test_accounts.py turns this off."""
+    monkeypatch.setenv("RASOI_OPEN", "1")
+
+
 @pytest.fixture
 def client():
     return TestClient(app)

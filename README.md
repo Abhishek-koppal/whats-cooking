@@ -20,6 +20,9 @@ backend/
   recipe.py            recipe from the ingredients you have (/api/recipe)
   common.py            shared checks and prompt rules (diet, home region)
   gemini.py            the only code that talks to Gemini
+  accounts.py          sign up, log in, recovery code, saved profile
+  access.py            invite codes, the daily limit per account and the daily cap for everyone (counted inside gemini.py)
+  store.py             where accounts and counters live: Upstash Redis online, memory on your computer
   regions.py           reads public/data/regions.json
 public/                the website; Vercel serves it directly
   index.html, style.css, sw.js, manifest, icons
@@ -81,7 +84,7 @@ The home screen shows breakfast, lunch and dinner for the day. To keep Gemini us
 - The last few days' dish names are sent along so the menu changes from day to day.
 - Dish pictures are emoji tiles drawn by the phone, so no images are generated or downloaded.
 
-The 2-a-day limit is kept on the phone, so it is a nudge, not real protection. The invite code and server-side limits (next steps below) are what protect your quota once the link is shared.
+The 2-a-day limit is kept on the phone, so it is a nudge, not real protection. The invite code and server-side limits ("Invite codes and daily limits", below) are what protect your quota once the link is shared.
 
 ## Limits and costs
 
@@ -90,13 +93,49 @@ The 2-a-day limit is kept on the phone, so it is a nudge, not real protection. T
 - Gemini free tier: limits are shown in your Google AI Studio account. Free-tier requests may be used by Google to improve its products, so keep personal information out of the app.
 - Google retires models now and then. If recipes suddenly fail, set `GEMINI_MODEL` (in `.env` locally, or in Vercel's Environment Variables online) to a current model from https://ai.google.dev/gemini-api/docs/models.
 
+## Accounts, invite codes and daily limits
+
+Everyone signs up first: **email, password, then the profile screen**. Every `/api` request after that carries the login (`Authorization: Bearer <token>`); only `/api/health`, `/api/signup`, `/api/login` and `/api/recover` are open. (`backend/accounts.py`, `backend/access.py`, `public/js/features/auth.js`.)
+
+**Signing up and in**
+- The password is stored only as a salted scrypt hash. Login tokens are signed with `SESSION_SECRET` and last 30 days. Wrong tries are counted per email (10 an hour), and the whole app takes at most 30 new accounts a day (`SIGNUP_DAILY_CAP`).
+- **No email is sent** (that needs a paid service or your own domain), so an email address is not verified and there is no "email me a reset link". Instead sign-up shows a one-time **recovery code** to write down. With the email, that code and a new password, a person can reset their password (and gets a new code).
+- With `INVITE_CODES` set, signing up needs one (a plain code or `CODE:10` for its own daily limit). Removing a code from `INVITE_CODES` and redeploying switches off every account that joined with it.
+- **What the server keeps per account:** email, password hash, recovery-code hash, the invite code's id and the profile basics (name, food style, veg or non-veg, number of people), so a new phone does not ask again. **Family details, allergies, health needs, plans, shopping lists and saved recipes stay on the phone.**
+- **On a phone that already has data** (from before accounts) the first person to sign up or log in keeps all of it, and the profile screen opens filled in from it. If a *different* person later logs in on the same phone, the earlier person's family, plans, lists and recipes are removed from that phone first. Log out keeps the data.
+
+**Limits** (every AI request is counted in one place, `backend/gemini.py`, so no feature can forget)
+
+| Limit | Setting | Default |
+|---|---|---|
+| Who may sign up | `INVITE_CODES` | none (closed online) |
+| AI requests per account per day | `DAILY_LIMIT_PER_ACCOUNT` (the old `DAILY_LIMIT_PER_CODE` works too) | 25 |
+| AI requests for everybody per day | `GLOBAL_DAILY_CAP` | 150 (keep it under your Gemini free daily limit, see AI Studio) |
+
+- A weekly plan can use 2 requests. Bad requests (400) and refused ones cost nothing. If Gemini itself fails, the person gets the request back; the global cap keeps it, because Google may still count it.
+- An account's day starts over at midnight in India (`CODE_LIMIT_TZ`); the global cap starts over when Google resets its quota, midnight Pacific (`QUOTA_TZ`).
+- **Online the app stays closed** (`/api/health` shows `"ok": false`, `"gate": "closed"`) until `INVITE_CODES`, `SESSION_SECRET` and the Upstash database are all set. If the database is down, requests are refused rather than let through.
+
+**Set up, once**
+
+1. `python -m backend.access` prints three invite codes and a session secret.
+2. In Vercel, Environment Variables: `INVITE_CODES` (comma separated, one per person or group, so you can remove one later) and `SESSION_SECRET`. Optionally the limits.
+3. Vercel, Storage / Marketplace: add Upstash Redis (free) and connect it to the project; it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`). Redeploy.
+4. Open `/api/health`: `"ok": true`, `"gate": "on"`, `"counter": "upstash"`, `"session_secret": true`.
+5. Share the plain link and give each person their invite code; they type it once when creating their account.
+
+**On your own computer** no setup is needed: `python dev.py`, sign up with any email (no invite code unless `INVITE_CODES` is in `.env`). Accounts are kept in `.dev-data.json` (ignored by git). `RASOI_OPEN=1` in `.env` skips accounts completely.
+
+The app asks `/api/me` once at start-up. Offline with a saved login it still opens (saved menus, recipes and lists work); only new AI requests need the connection.
+
 ## Not done yet (next steps)
 
-- Invite code and per-user message limit (protects your free quota once you share the link).
-- A hard daily cap on total requests.
-- Saving favourite recipes.
+- A real-key test with mom.
+- Allergy synonym list.
+- My fridge (a small saved list of ingredients).
+- Backup / export.
+- WhatsApp share.
 
-Until the limits are added, keep the link private.
 
 ## Meal plan (weekly) and today's menu
 
@@ -126,7 +165,7 @@ Nobody is added in advance. **My family** (the last tile) opens a list and an "A
 - Tests: `tests/test_family.py`.
 
 ## Household size follows the family
-Once family members are added, the number of people is the number of profiles (`livePrefs` in `public/js/main.js`). It sizes the day's recipes, the shopping list and the starting servings in "Cook with what I have". With no profiles, the number from the first questions is used. The family screen says which number is in use.
+Once family members are added, the number of people is the number of profiles (`livePrefs` in `public/js/main.js`). It sizes the day's recipes, the shopping list and the starting servings in "Cook with what I have". Someone with only their own profile (see "Your profile") has the number they gave on the profile screen. The family screen says which number is in use.
 
 ## Cook with what I have (proper dish and what to buy)
 The AI is told to pick the real, classic dish your ingredients are the base of in the chosen cuisine (rice and egg in Chinese food is Egg Fried Rice, not rice with an egg mixed in), to use its genuine method, and to list every ingredient with `have` true or false. The server returns `missing` (the `have: false` ones). The screen shows "What you already have", then "What you still need to buy" with a **Copy shopping list** button (`js/clipboard.js`, shared with the Shopping screen). Tests: `tests/test_recipe.py`.
@@ -151,10 +190,20 @@ A heart button on every recipe (today's recipes and "Cook with what I have") kee
 - The message appears right under the box, in English, Hindi and Kannada.
 
 ## Number of people question
-Once family members are added, the first-time questions skip "how many people". The family count sets the household size.
+Once other family members are added, the profile screen no longer asks "how many people". The family count sets the household size.
 - The AI must first label every typed item (food, person_name, place, brand, object, sentence, other) before cooking; names are caught even in lowercase and the model is told not to guess unknown words are food.
 - A free list of common first names and surnames (backend/names.py, same list in public/js/names.js) refuses names at once, on the phone and the server, before any AI call.
 - Everyday words (hello, table, phone, city...) are refused with the names, free; the AI is told an unsure item is NOT food. Message: Please enter valid ingredients.
 - Off-topic questions typed into the ingredients box get the fixed culinary-assistant refusal (code off_topic), in en/hi/kn; the prompt has a STRICT food-only rule.
 - A recipe that uses none of the typed items (all marked still-to-buy) is shown as an error, not a made-up recipe.
 - Jumbles like 394u293u432 or single letters are refused for free (a real word of 2+ letters is needed).
+
+## Your profile (replaces the first-visit questions)
+
+On the first visit one screen (`public/js/features/profile.js`) asks for a profile instead of a row of questions: name (optional, never sent), **the regional food style you prefer** (a state, or "Somewhere else"), the part of it when the state has parts, vegetarian or non-vegetarian, how many people (only while nobody else is in My family), and optionally likes, favourites, dislikes, allergies and health needs.
+
+- **Saved as the main member of My family** (`main: true` in `familyStore.js`, one only, cannot be deleted, always listed first). Its diet, likes, dislikes and allergies go to every recipe, plan and shopping list like any other member. The food style, diet and household size are also kept as the app's answers (`wc.prefs.v1`, `prefs.js`), so saved plans and lists keep their keys.
+- **Editing:** "Edit profile" (top bar) and the Edit button on the profile card in My family open the same screen.
+- **Existing phones:** nothing is migrated or lost. A phone with saved answers opens straight to the app; the profile screen is prefilled from those answers (and from an old "Myself" card, which becomes the profile) the first time "Edit profile" is saved.
+- **Parts of a state** (`subRegions` in `public/data/regions.json`): Karnataka (north, south, coastal), Maharashtra (Konkan, Western, Vidarbha), Andhra Pradesh (coastal, Rayalaseema), Tamil Nadu (Chettinad, Kongu, delta and coast), Kerala (north, central, south), Gujarat (Saurashtra, north, south) and West Bengal (south, north). Each part has its own dishes, non-veg dishes and breakfast ideas for the AI prompts. Part ids must be unique across states (they key the translated labels `region.<id>` in every language file); `tests/test_regions.py` checks this, and that every part has a label in en/hi/kn.
+- The dish lists are written from general knowledge of each cuisine: read them once and edit anything that does not match how your family cooks.

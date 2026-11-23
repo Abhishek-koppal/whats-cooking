@@ -406,7 +406,7 @@ async def make_week(request: Request):
         except gemini.GeminiError as err:
             if best is not None:
                 break  # a usable plan is already in hand; keep it rather than fail
-            return error(err.message, err.status)
+            return error(err.message, err.status, err.code)
         if days is None:
             fixes = ["the answer was not seven days of breakfast, lunch, snacks and dinner with a valid family, base and cuisine each"]
             continue

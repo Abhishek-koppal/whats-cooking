@@ -3,7 +3,7 @@
 //
 // WHEN YOU ADD A NEW FRONTEND FILE: add it to SHELL below and bump the CACHE number.
 
-const CACHE = "rasoi-v26";
+const CACHE = "rasoi-v29";
 const SHELL = [
   "/",
   "/style.css",
@@ -15,6 +15,7 @@ const SHELL = [
   "/favicon-64.png",
   "/js/main.js",
   "/js/api.js",
+  "/js/session.js",
   "/js/ui.js",
   "/js/prefs.js",
   "/js/planStore.js",
@@ -31,7 +32,8 @@ const SHELL = [
   "/js/icons.js",
   "/js/data/regions.js",
   "/data/regions.json",
-  "/js/features/onboarding.js",
+  "/js/features/auth.js",
+  "/js/features/profile.js",
   "/js/features/recipe.js",
   "/js/features/today.js",
   "/js/features/mealplan.js",

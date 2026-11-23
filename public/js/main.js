@@ -3,18 +3,21 @@
 //
 // Screens inside the app: "home" (today's menu and the feature grid), "recipes" (today's recipes),
 // "cook" (recipe from the ingredients you have), "mealplan" (the weekly plan), "shopping" (the shopping list), "family" (who is cooked for), "saved" (the favourite recipes) and "soon" (a feature that is not built yet).
-// Before those, the questions screen appears on a first visit.
+// Before those, the invite code screen appears when the server asks for one, then the profile screen on a first visit.
 
 import { loadPrefs, savePrefs } from "./prefs.js";
 import { loadRegions, describeRegion, DIETS } from "./data/regions.js";
-import { startOnboarding } from "./features/onboarding.js";
+import { startProfile, restoreProfile } from "./features/profile.js";
 import { initRecipeForm } from "./features/recipe.js";
 import { initToday } from "./features/today.js";
 import { initMealPlan } from "./features/mealplan.js";
 import { initShopping } from "./features/shopping.js";
 import { initFamily } from "./features/family.js";
 import { initSaved } from "./features/saved.js";
-import { loadFamily } from "./familyStore.js";
+import { ensureLogin } from "./features/auth.js";
+import { clearSession } from "./session.js";
+import { saveProfileRemote } from "./api.js";
+import { loadFamily, loadMain } from "./familyStore.js";
 import { renderNav, renderSoon } from "./features/nav.js";
 import { initTextSize } from "./features/textSize.js";
 import { t, tOr, LANGS, getLang, setLang, onLangChange, applyStatic, peopleText } from "./i18n.js";
@@ -45,22 +48,26 @@ function summarize(p, view) {
   return t("prefs.cookingFor") + " " + [place, diet, people].filter(Boolean).join(" · ");
 }
 
-function start() {
-  let prefs = loadPrefs(); // null the first time, so the questions are shown
+// account: { profile, known } from the login (js/features/auth.js): the profile saved with the account, if any.
+function start(account) {
+  let prefs = loadPrefs(); // null the first time, so the profile screen is shown
+  if (!prefs && account.profile) prefs = restoreProfile(account.profile); // a new phone: the profile comes from the account
   let view = "home";
 
   // The answers as the rest of the app sees them. Once family members are added, the household is the family:
-  // the number of people (which sizes recipes and the shopping list) is the number of profiles.
+  // the number of people (which sizes recipes and the shopping list) is the number of profiles. Someone with only
+  // their own profile has the number of people they gave on the profile screen.
   const livePrefs = () => {
     if (!prefs) return prefs;
     const members = loadFamily().length;
-    return members ? { ...prefs, people: members } : prefs;
+    const alone = members === 1 && loadMain() !== null;
+    return members && !alone ? { ...prefs, people: members } : prefs;
   };
 
   const today = initToday({ homeEl, recipesEl, getPrefs: livePrefs, go });
   const mealPlan = initMealPlan({ container: mealplanEl, getPrefs: livePrefs, go });
   const shopping = initShopping({ container: shoppingEl, getPrefs: livePrefs, go });
-  const family = initFamily({ container: familyEl, go });
+  const family = initFamily({ container: familyEl, go, getPrefs: livePrefs, editProfile: () => showProfile(prefs) });
   const saved = initSaved({ container: savedEl, go });
 
   function go(next, arg) {
@@ -95,22 +102,27 @@ function start() {
     go("home");
   }
 
-  let questions = null; // the questions screen, while it is showing
+  let questions = null; // the profile screen, while it is showing
 
-  function showQuestions(initial) {
+  // The name, food style, diet and household size are kept with the account too (nothing else: allergies,
+  // health needs, plans and lists stay on the phone).
+  const syncProfile = () => saveProfileRemote({ ...prefs, name: (loadMain() ?? loadFamily().find((m) => m.relation === "me"))?.name ?? "" });
+
+  function showProfile(initial) {
     appEl.hidden = true;
     onboardingEl.hidden = false;
-    questions = startOnboarding({
+    questions = startProfile({
       container: onboardingEl,
       initial,
-      skipPeople: loadFamily().length > 0,
+      showPeople: loadFamily().filter((m) => !m.main).length === 0, // with other family members, the number of people is theirs
       onDone: (answers) => {
         questions = null;
         prefs = answers;
         savePrefs(prefs);
+        syncProfile();
         showApp();
       },
-      onCancel: initial ? () => { questions = null; showApp(); } : undefined, // can only cancel when there is something to go back to
+      onCancel: initial ? () => { questions = null; if (account.known && !account.profile) syncProfile(); showApp(); } : undefined, // can only cancel when there is something to go back to
     });
   }
 
@@ -137,15 +149,23 @@ function start() {
     go(view, view === "soon" ? soonFeature : undefined);
   });
   const recipeForm = initRecipeForm({ getPrefs: livePrefs });
-  document.getElementById("change-prefs").addEventListener("click", () => showQuestions(prefs));
+  document.getElementById("change-prefs").addEventListener("click", () => showProfile(prefs));
   document.getElementById("back-home").addEventListener("click", () => go("home"));
   document.getElementById("open-saved").addEventListener("click", () => go("saved"));
   cuisineEl.addEventListener("change", () => {
     if (prefs && view === "cook") summaryEl.textContent = summarize(livePrefs(), view);
   });
 
-  if (prefs) showApp();
-  else showQuestions(null);
+  document.getElementById("logout").addEventListener("click", () => {
+    clearSession(); // the phone keeps its saved data; a different person logging in here starts fresh (session.js)
+    location.reload();
+  });
+
+  // Right after signing up (the account has no profile yet) the profile screen comes first, filled in from whatever
+  // this phone already holds, so nothing from before accounts is lost.
+  if (account.known && !account.profile) showProfile(prefs);
+  else if (prefs) showApp();
+  else showProfile(null);
 }
 
 // The language picker shows each language in its own script.
@@ -169,7 +189,8 @@ initTextSize({
 // The lists of states and diets come from /data/regions.json, so load them first.
 try {
   await loadRegions();
-  start();
+  const account = await ensureLogin({ container: onboardingEl }); // sign up or log in, if the server needs it
+  start(account);
 } catch {
   onboardingEl.hidden = false;
   onboardingEl.replaceChildren(

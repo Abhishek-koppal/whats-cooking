@@ -318,7 +318,7 @@ async def make_plan(request: Request):
         try:
             data = await gemini.generate_json(prompt, PLAN_SCHEMA, temperature=1.0, slow=values["lang"] != "en")
         except gemini.GeminiError as err:
-            return error(err.message, err.status)
+            return error(err.message, err.status, err.code)
 
         meals = clean_meals(data)
         if meals is None:

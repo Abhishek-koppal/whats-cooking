@@ -22,6 +22,7 @@ def load_env_file(path: Path) -> None:
 
 
 load_env_file(ROOT / ".env")
+os.environ.setdefault("DEV_DATA_FILE", str(ROOT / ".dev-data.json"))  # keeps your test accounts when the server restarts
 
 from fastapi.staticfiles import StaticFiles  # noqa: E402  (after the .env is loaded)
 

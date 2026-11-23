@@ -3,10 +3,11 @@
 // Nobody is added in advance. The details are kept on this phone only (familyStore.js); the AI is only ever given
 // food rules (no names, no medical words).
 
-import { el } from "../ui.js";
+import { el, field, textInput, check } from "../ui.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { loadFamily, saveMember, removeMember, RELATIONS, MAX_MEMBERS } from "../familyStore.js";
+import { describeRegion } from "../data/regions.js";
 
 const textButton = (text, onClick, className = "link") => el("button", { className, text, attrs: { type: "button" }, on: { click: onClick } });
 
@@ -21,7 +22,8 @@ export function staleNotice(action, text = t("family.stale")) {
   );
 }
 
-export function initFamily({ container, go }) {
+// editProfile: opens the profile screen (js/features/profile.js) for the main profile. getPrefs: its food style.
+export function initFamily({ container, go, editProfile, getPrefs }) {
   const back = () => textButton(t("back.home"), () => go("home"), "link back");
   const whoIs = (m) => m.name || t(`family.rel.${m.relation}`);
 
@@ -29,6 +31,10 @@ export function initFamily({ container, go }) {
 
   function chips(m) {
     const items = [];
+    if (m.main) {
+      const prefs = getPrefs();
+      if (prefs) items.push(describeRegion(prefs.state, prefs.region) || t("other.state")); // the food style, from the profile
+    }
     if (m.diet) items.push(t(`family.diet.${m.diet}`));
     if (m.allergies) items.push(t("family.chip.allergy", { x: m.allergies }));
     if (m.lowSalt) items.push(t("family.chip.lowSalt"));
@@ -49,8 +55,8 @@ export function initFamily({ container, go }) {
         "div",
         { className: "member-head" },
         el("h3", { text: whoIs(m) }),
-        m.name ? el("span", { className: "meta", text: t(`family.rel.${m.relation}`) }) : "",
-        textButton(t("family.edit"), () => showForm(m))
+        m.main ? el("span", { className: "meta", text: t("family.main") }) : m.name ? el("span", { className: "meta", text: t(`family.rel.${m.relation}`) }) : "",
+        textButton(t("family.edit"), () => (m.main ? editProfile() : showForm(m)))
       ),
       chips(m).length ? el("div", { className: "chips" }, ...chips(m).map((c) => el("span", { className: "chip", text: c }))) : "",
       ...lines.map(([label, value]) => el("p", { className: "member-line" }, el("strong", { text: label + ": " }), value))
@@ -58,7 +64,7 @@ export function initFamily({ container, go }) {
   }
 
   function showList() {
-    const family = loadFamily();
+    const family = loadFamily().sort((a, b) => Number(b.main) - Number(a.main)); // the main profile first
     container.replaceChildren(
       back(),
       el("h2", { text: t("family.title") }),
@@ -75,22 +81,6 @@ export function initFamily({ container, go }) {
   }
 
   // ------------------------------------------------------------ the form
-
-  function field(label, control, hint = "") {
-    return el("div", { className: "ff" }, el("label", { text: label }), control, hint ? el("p", { className: "hint", text: hint }) : "");
-  }
-
-  const textInput = (value, placeholder, max = 120) => {
-    const input = el("input", { attrs: { type: "text", maxlength: String(max), placeholder, autocomplete: "off" } });
-    input.value = value ?? "";
-    return input;
-  };
-
-  const check = (label, on) => {
-    const box = el("input", { attrs: { type: "checkbox" } });
-    box.checked = on === true;
-    return { box, row: el("label", { className: "check" }, box, el("span", { text: label })) };
-  };
 
   function showForm(member) {
     const editing = member !== null;

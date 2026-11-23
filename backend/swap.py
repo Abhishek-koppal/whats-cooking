@@ -239,7 +239,7 @@ async def swap_meal(request: Request):
                 build_prompt(values, allowed, fixes), schema, temperature=1.0, slow=values["lang"] != "en", budget=remaining
             )
         except gemini.GeminiError as err:
-            return error(err.message, err.status)
+            return error(err.message, err.status, err.code)
 
         meal = clean_meal(data)
         if meal is None or meal["family"] not in allowed["families"]:

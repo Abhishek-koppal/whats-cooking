@@ -38,17 +38,24 @@ function clean(raw) {
     diet: raw.diet === "veg" || raw.diet === "nonveg" ? raw.diet : "",
     lowSalt: raw.lowSalt === true,
     lowSugar: raw.lowSugar === true,
+    main: raw.main === true, // the person's own profile (made on the first visit); there is only ever one
   };
   for (const field of TEXT_FIELDS) member[field] = text(raw[field]);
   return member;
 }
 
-export const loadFamily = () => read().map(clean).filter(Boolean).slice(0, MAX_MEMBERS);
+export const loadFamily = () => {
+  const list = read().map(clean).filter(Boolean).slice(0, MAX_MEMBERS);
+  const first = list.findIndex((m) => m.main);
+  return list.map((m, i) => (m.main && i !== first ? { ...m, main: false } : m)); // never two main profiles
+};
+
+export const loadMain = () => loadFamily().find((m) => m.main) ?? null;
 
 // Adds a new member, or replaces the one with the same id. Returns false when the family is full.
 export function saveMember(raw) {
   const member = clean(raw);
-  const list = loadFamily();
+  const list = loadFamily().map((m) => (member.main && m.id !== member.id ? { ...m, main: false } : m));
   const at = list.findIndex((m) => m.id === member.id);
   if (at >= 0) list[at] = member;
   else if (list.length < MAX_MEMBERS) list.push(member);
@@ -57,7 +64,8 @@ export function saveMember(raw) {
   return true;
 }
 
-export const removeMember = (id) => write(loadFamily().filter((m) => m.id !== id));
+// The main profile cannot be deleted (it holds the food style the whole app is built on); it can only be edited.
+export const removeMember = (id) => write(loadFamily().filter((m) => m.id !== id || m.main));
 
 // What is sent to the backend: no id, no name, nothing medical. Members with nothing to say are left out.
 export function forRequest(list = loadFamily()) {

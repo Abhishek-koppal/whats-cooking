@@ -24,3 +24,20 @@ export function el(tag, { className, text, attrs, on } = {}, ...children) {
   node.append(...children);
   return node;
 }
+
+// Form pieces shared by My family and the profile screen.
+export function field(label, control, hint = "") {
+  return el("div", { className: "ff" }, el("label", { text: label }), control, hint ? el("p", { className: "hint", text: hint }) : "");
+}
+
+export function textInput(value, placeholder, max = 120) {
+  const input = el("input", { attrs: { type: "text", maxlength: String(max), placeholder, autocomplete: "off" } });
+  input.value = value ?? "";
+  return input;
+}
+
+export function check(label, on) {
+  const box = el("input", { attrs: { type: "checkbox" } });
+  box.checked = on === true;
+  return { box, row: el("label", { className: "check" }, box, el("span", { text: label })) };
+}

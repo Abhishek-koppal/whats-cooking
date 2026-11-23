@@ -580,7 +580,9 @@ body:lang(hi), body:lang(kn) { line-height: 1.65; }
 }
 
 /* ---------- My family ---------- */
-input[type="text"] {
+input[type="text"],
+input[type="email"],
+input[type="password"] {
   width: 100%;
   font: inherit;
   padding: 0.7rem 0.8rem;
@@ -648,3 +650,26 @@ button.link.danger { color: #b3261e; }
 /* ---------- Ingredient box: when it is not a list of ingredients ---------- */
 textarea[aria-invalid="true"] { border-color: #b3261e; }
 @media (prefers-color-scheme: dark) { textarea[aria-invalid="true"] { border-color: #f2b8b5; } }
+
+/* ---------- Invite code ---------- */
+
+
+
+
+/* ---------- Profile ---------- */
+.profile-form .choices { margin-top: 0.4rem; }
+.profile-form .ff select { margin-top: 0; }
+.profile-form .nav { margin-top: 1.75rem; }
+.more { margin-top: 1.4rem; padding: 0.2rem 1rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.more summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-size: 0.92rem; font-weight: 500; }
+.more[open] summary { margin-bottom: 0.2rem; }
+
+/* ---------- Account ---------- */
+.auth-form { margin-top: 1.5rem; }
+.auth-form button.primary { margin-top: 1.5rem; }
+.auth-form input { text-transform: none; }
+.form-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin-top: 0.75rem; }
+.form-links .link { min-height: 2.5rem; font-size: 0.85rem; }
+.recovery-code { margin: 1.5rem 0 0.5rem; padding: 1.1rem 1rem; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.05rem; letter-spacing: 0.05em; white-space: nowrap; border: 1px dashed var(--line); border-radius: 6px; background: var(--surface); user-select: all; }
+#onboarding > .check { margin: 1.25rem 0; }
+#onboarding > .primary { margin-top: 0.5rem; }

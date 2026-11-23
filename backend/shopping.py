@@ -141,7 +141,7 @@ async def make_shopping_list(request: Request):
     try:
         data = await gemini.generate_json(prompt, SHOPPING_SCHEMA, temperature=0.3, slow=values["lang"] != "en")
     except gemini.GeminiError as err:
-        return error(err.message, err.status)
+        return error(err.message, err.status, err.code)
 
     items = clean_items(data, values["prefs"]["diet"], allergy_terms(values["family"]))
     if items is None:

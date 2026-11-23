@@ -92,12 +92,12 @@ def test_a_vegetarian_household_does_not_limit_the_recipe_either(client, sent):
 
 
 def test_state_without_follow_up_question(client, sent):
-    assert post(client, state="Kerala", region=None).status_code == 200
-    assert "from Kerala" in sent.prompt
+    assert post(client, state="Punjab", region=None).status_code == 200
+    assert "from Punjab" in sent.prompt
 
 
 def test_region_is_ignored_for_states_without_sub_regions(client, sent):
-    assert post(client, state="Kerala", region="north").status_code == 200
+    assert post(client, state="Punjab", region="north").status_code == 200
     assert "North Karnataka" not in sent.prompt
 
 

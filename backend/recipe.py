@@ -214,7 +214,7 @@ async def make_recipe(request: Request):
         try:
             recipe = await gemini.generate_json(prompt, RESPONSE_SCHEMA, slow=values["lang"] != "en")
         except gemini.GeminiError as err:
-            return error(err.message, err.status)
+            return error(err.message, err.status, err.code)
 
         # The AI says when the input is not food (a name, a place, a sentence): the person is told, no recipe is made.
         if isinstance(recipe, dict):
