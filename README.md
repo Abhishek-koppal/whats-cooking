@@ -18,6 +18,7 @@ backend/
   shopping.py          the weekly shopping list (/api/shopping): the plan's dishes added up into one list
   week.py              the weekly meal plan (/api/week): breakfast, lunch, snacks and dinner for 7 days in ONE request, no repeats of similar dishes
   recipe.py            recipe from the ingredients you have (/api/recipe)
+  find.py              find a recipe by dish name (/api/find): ingredients by part, a shopping list without salt/water/oil, and the method
   common.py            shared checks and prompt rules (diet, home region)
   gemini.py            the only code that talks to Gemini
   accounts.py          sign up, log in, recovery code, saved profile
@@ -207,3 +208,12 @@ On the first visit one screen (`public/js/features/profile.js`) asks for a profi
 - **Existing phones:** nothing is migrated or lost. A phone with saved answers opens straight to the app; the profile screen is prefilled from those answers (and from an old "Myself" card, which becomes the profile) the first time "Edit profile" is saved.
 - **Parts of a state** (`subRegions` in `public/data/regions.json`): Karnataka (north, south, coastal), Maharashtra (Konkan, Western, Vidarbha), Andhra Pradesh (coastal, Rayalaseema), Tamil Nadu (Chettinad, Kongu, delta and coast), Kerala (north, central, south), Gujarat (Saurashtra, north, south) and West Bengal (south, north). Each part has its own dishes, non-veg dishes and breakfast ideas for the AI prompts. Part ids must be unique across states (they key the translated labels `region.<id>` in every language file); `tests/test_regions.py` checks this, and that every part has a label in en/hi/kn.
 - The dish lists are written from general knowledge of each cuisine: read them once and edit anything that does not match how your family cooks.
+
+## Find a recipe by name
+
+Recipes screen → **Find a recipe** tab (the other tab is "Cook with what I have"). Type a dish ("gobi manchurian") or tap a suggestion.
+You get the ingredients grouped by part, a **tickable shopping list** (without water, salt and plain oil, which are listed as "check you have them"; Copy sends the unticked items), and the step-by-step method. The servings start from your household size.
+- `POST /api/find` (backend/find.py). The dish text is checked for free first (short, letters only, no links); the AI also refuses anything that is not a dish.
+- It follows your regional food style, language and each family member's allergies and health needs (the allergy retry loop is the same as the other recipes). Veg/non-veg is not applied: you asked for that dish.
+- One search = one AI request against your daily limit (refunded if the AI fails).
+- Frontend: public/js/features/find.js. Tests: tests/test_find.py.

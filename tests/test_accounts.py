@@ -147,7 +147,7 @@ def test_recovery_needs_a_good_new_password(client):
 # ---------------------------------------------------------------- the gate
 
 
-@pytest.mark.parametrize("path", ["/api/recipe", "/api/plan", "/api/week", "/api/shopping", "/api/swap", "/api/nothing"])
+@pytest.mark.parametrize("path", ["/api/recipe", "/api/find", "/api/plan", "/api/week", "/api/shopping", "/api/swap", "/api/nothing"])
 def test_every_ai_route_needs_a_login(client, sent, path):
     res = client.post(path, json={})
     assert res.status_code == 401 and res.json()["code"] == "auth_required" and sent.calls == []

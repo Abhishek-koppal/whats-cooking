@@ -78,52 +78,64 @@
       <!-- Recipe from the ingredients you have (js/features/recipe.js) -->
       <section id="cook" hidden>
         <button type="button" id="back-home" class="link back" data-i18n="back.home">← Home</button>
-        <h2 data-i18n="cook.title">Cook with what I have</h2>
-        <p class="lead" data-i18n="cook.lead">Tell me what you have at home and I'll suggest a recipe.</p>
         <button type="button" id="open-saved" class="link" data-i18n="fav.title">Saved recipes</button>
 
-        <form id="form">
-          <label for="ingredients" data-i18n="cook.ingredients">Ingredients you have</label>
-          <textarea id="ingredients" rows="3" maxlength="300"
-            placeholder="For example: rice, water, salt, egg" data-i18n-placeholder="cook.placeholder" aria-describedby="ingredients-error" required></textarea>
-          <p id="ingredients-error" class="error" role="alert" hidden></p>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tab-find" role="tab" aria-selected="true" data-i18n="find.tab">Find a recipe</button>
+          <button type="button" id="tab-have" role="tab" aria-selected="false" data-i18n="cook.title">Cook with what I have</button>
+        </div>
 
-          <label for="servings" data-i18n="cook.servings">How many servings?</label>
-          <div class="stepper">
-            <button type="button" id="minus" aria-label="One less serving" data-i18n-aria="cook.less">−</button>
-            <input id="servings" type="number" value="2" min="1" max="12" inputmode="numeric" required>
-            <button type="button" id="plus" aria-label="One more serving" data-i18n-aria="cook.more">+</button>
-          </div>
+        <!-- Find a recipe by its name (js/features/find.js) -->
+        <div id="find-pane" role="tabpanel"></div>
 
-          <label for="cuisine" data-i18n="cook.cuisine">Type of food</label>
-          <select id="cuisine">
-            <option value="Indian" data-i18n="cuisine.Indian">Indian</option>
-            <option value="Continental" data-i18n="cuisine.Continental">Continental</option>
-            <option value="Chinese" data-i18n="cuisine.Chinese">Chinese</option>
-          </select>
+        <!-- Cook with what I have (js/features/recipe.js) -->
+        <div id="have-pane" role="tabpanel" hidden>
+          <h2 data-i18n="cook.title">Cook with what I have</h2>
+          <p class="lead" data-i18n="cook.lead">Tell me what you have at home and I'll suggest a recipe.</p>
 
-          <button type="submit" id="go" class="primary" data-i18n="cook.go">Get recipe</button>
-        </form>
+          <form id="form">
+            <label for="ingredients" data-i18n="cook.ingredients">Ingredients you have</label>
+            <textarea id="ingredients" rows="3" maxlength="300"
+              placeholder="For example: rice, water, salt, egg" data-i18n-placeholder="cook.placeholder" aria-describedby="ingredients-error" required></textarea>
+            <p id="ingredients-error" class="error" role="alert" hidden></p>
 
-        <p id="status" role="status" aria-live="polite"></p>
+            <label for="servings" data-i18n="cook.servings">How many servings?</label>
+            <div class="stepper">
+              <button type="button" id="minus" aria-label="One less serving" data-i18n-aria="cook.less">−</button>
+              <input id="servings" type="number" value="2" min="1" max="12" inputmode="numeric" required>
+              <button type="button" id="plus" aria-label="One more serving" data-i18n-aria="cook.more">+</button>
+            </div>
 
-        <section id="result" hidden>
-          <h2 id="recipe-name"></h2>
-          <p id="recipe-meta" class="meta"></p>
-          <div id="recipe-fav"></div>
-          <p id="recipe-family-note" class="family-note" hidden></p>
+            <label for="cuisine" data-i18n="cook.cuisine">Type of food</label>
+            <select id="cuisine">
+              <option value="Indian" data-i18n="cuisine.Indian">Indian</option>
+              <option value="Continental" data-i18n="cuisine.Continental">Continental</option>
+              <option value="Chinese" data-i18n="cuisine.Chinese">Chinese</option>
+            </select>
 
-          <h3 id="recipe-have-title" data-i18n="recipe.have">What you already have</h3>
-          <ul id="recipe-ingredients"></ul>
+            <button type="submit" id="go" class="primary" data-i18n="cook.go">Get recipe</button>
+          </form>
 
-          <!-- What the dish still needs: filled in by js/features/recipe.js, with a copy button -->
-          <div id="recipe-buy" class="buy-card"></div>
+          <p id="status" role="status" aria-live="polite"></p>
 
-          <h3 data-i18n="recipe.how">How to make it</h3>
-          <ol id="recipe-steps" class="steps"></ol>
+          <section id="result" hidden>
+            <h2 id="recipe-name"></h2>
+            <p id="recipe-meta" class="meta"></p>
+            <div id="recipe-fav"></div>
+            <p id="recipe-family-note" class="family-note" hidden></p>
 
-          <p id="recipe-tip" class="tip" hidden></p>
-        </section>
+            <h3 id="recipe-have-title" data-i18n="recipe.have">What you already have</h3>
+            <ul id="recipe-ingredients"></ul>
+
+            <!-- What the dish still needs: filled in by js/features/recipe.js, with a copy button -->
+            <div id="recipe-buy" class="buy-card"></div>
+
+            <h3 data-i18n="recipe.how">How to make it</h3>
+            <ol id="recipe-steps" class="steps"></ol>
+
+            <p id="recipe-tip" class="tip" hidden></p>
+          </section>
+        </div>
       </section>
     </div>
   </main>

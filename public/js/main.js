@@ -2,13 +2,14 @@
 // Each feature lives in js/features/ and is connected here.
 //
 // Screens inside the app: "home" (today's menu and the feature grid), "recipes" (today's recipes),
-// "cook" (recipe from the ingredients you have), "mealplan" (the weekly plan), "shopping" (the shopping list), "family" (who is cooked for), "saved" (the favourite recipes) and "soon" (a feature that is not built yet).
+// "cook" (find a recipe by name, or a recipe from the ingredients you have), "mealplan" (the weekly plan), "shopping" (the shopping list), "family" (who is cooked for), "saved" (the favourite recipes) and "soon" (a feature that is not built yet).
 // Before those, the invite code screen appears when the server asks for one, then the profile screen on a first visit.
 
 import { loadPrefs, savePrefs } from "./prefs.js";
 import { loadRegions, describeRegion, DIETS } from "./data/regions.js";
 import { startProfile, restoreProfile } from "./features/profile.js";
 import { initRecipeForm } from "./features/recipe.js";
+import { initFind, initCookTabs, activeCookTab } from "./features/find.js";
 import { initToday } from "./features/today.js";
 import { initMealPlan } from "./features/mealplan.js";
 import { initShopping } from "./features/shopping.js";
@@ -41,10 +42,10 @@ const navEl = document.getElementById("nav");
 // "cook with what I have" screen it is hidden for Continental and Chinese.
 function summarize(p, view) {
   const dietEntry = DIETS.find((d) => d.id === p.diet);
+  const cooking = view === "cook" && activeCookTab() === "have"; // finding a recipe by name is not about the cuisine box
   const diet = dietEntry && view !== "cook" ? tOr(`diet.${dietEntry.id}`, dietEntry.label) : "";
-  const cooking = view === "cook";
   const place = !cooking || cuisineEl.value === "Indian" ? describeRegion(p.state, p.region) : "";
-  const people = cooking || view === "mealplan" || view === "family" || view === "saved" ? "" : peopleText(p.people); // the weekly plan does not depend on the number of people
+  const people = view === "cook" || view === "mealplan" || view === "family" || view === "saved" ? "" : peopleText(p.people); // the weekly plan does not depend on the number of people
   return t("prefs.cookingFor") + " " + [place, diet, people].filter(Boolean).join(" · ");
 }
 
@@ -82,7 +83,10 @@ function start(account) {
     savedEl.hidden = next !== "saved";
     navEl.hidden = next !== "home"; // the feature grid belongs to the home screen
     summaryEl.textContent = summarize(livePrefs(), view);
-    if (next === "cook") recipeForm.useHouseholdSize(livePrefs().people);
+    if (next === "cook") {
+      recipeForm.useHouseholdSize(livePrefs().people);
+      finder.useHouseholdSize(livePrefs().people);
+    }
     if (next === "home") today.showHome();
     if (next === "recipes") today.showRecipes(arg);
     if (next === "mealplan") mealPlan.show();
@@ -143,12 +147,15 @@ function start(account) {
     applyStatic();
     fillLanguages();
     drawNav();
+    finder.rerender();
     if (questions) return questions.rerender();
     if (!prefs) return;
     if (view === "recipes") return go("home");
     go(view, view === "soon" ? soonFeature : undefined);
   });
   const recipeForm = initRecipeForm({ getPrefs: livePrefs });
+  const finder = initFind({ container: document.getElementById("find-pane"), getPrefs: livePrefs });
+  initCookTabs({ onChange: () => { if (prefs && view === "cook") summaryEl.textContent = summarize(livePrefs(), view); } });
   document.getElementById("change-prefs").addEventListener("click", () => showProfile(prefs));
   document.getElementById("back-home").addEventListener("click", () => go("home"));
   document.getElementById("open-saved").addEventListener("click", () => go("saved"));

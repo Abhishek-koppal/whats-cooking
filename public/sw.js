@@ -3,7 +3,7 @@
 //
 // WHEN YOU ADD A NEW FRONTEND FILE: add it to SHELL below and bump the CACHE number.
 
-const CACHE = "rasoi-v29";
+const CACHE = "rasoi-v31";
 const SHELL = [
   "/",
   "/style.css",
@@ -34,6 +34,7 @@ const SHELL = [
   "/data/regions.json",
   "/js/features/auth.js",
   "/js/features/profile.js",
+  "/js/features/find.js",
   "/js/features/recipe.js",
   "/js/features/today.js",
   "/js/features/mealplan.js",
@@ -69,7 +70,7 @@ self.addEventListener("fetch", (event) => {
   }
   // Network first (so updates show up), fall back to the saved copy if offline.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" }) // ask the server each time; the browser's own cache could hold old files
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));

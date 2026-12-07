@@ -673,3 +673,17 @@ textarea[aria-invalid="true"] { border-color: #b3261e; }
 .recovery-code { margin: 1.5rem 0 0.5rem; padding: 1.1rem 1rem; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.05rem; letter-spacing: 0.05em; white-space: nowrap; border: 1px dashed var(--line); border-radius: 6px; background: var(--surface); user-select: all; }
 #onboarding > .check { margin: 1.25rem 0; }
 #onboarding > .primary { margin-top: 0.5rem; }
+
+/* ---------- Find a recipe ---------- */
+.tabs { display: flex; gap: 0.25rem; margin: 1.25rem 0 1.5rem; padding: 0.25rem; background: var(--surface); border-radius: 999px; }
+.tabs button { flex: 1; min-height: 2.75rem; padding: 0 0.75rem; font: inherit; font-size: 0.9rem; font-weight: 500; color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.find-form .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 0.4rem; }
+.try-label { margin: 0 0.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.chip { min-height: 2.5rem; padding: 0 0.9rem; font: inherit; font-size: 0.88rem; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.chip:active { background: var(--surface); }
+.find-result { margin-top: 1.75rem; }
+.find-result h4.group { margin: 1.1rem 0 0.1rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.find-result .find-list { margin: 1.5rem 0 0; }
+.find-result .hint { margin: 0.9rem 0 0; font-size: 0.85rem; color: var(--muted); }

@@ -96,6 +96,7 @@ export async function saveProfileRemote(profile) {
 }
 
 export const getRecipe = (payload) => postJson("/api/recipe", payload);
+export const findRecipe = (payload) => postJson("/api/find", payload);
 export const getPlan = (payload) => postJson("/api/plan", payload);
 export const getWeek = (payload) => postJson("/api/week", payload);
 export const getShopping = (payload) => postJson("/api/shopping", payload);

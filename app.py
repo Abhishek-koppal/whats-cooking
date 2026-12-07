@@ -13,6 +13,7 @@ from fastapi import FastAPI, Request
 from backend import access, accounts, gemini, regions
 from backend.accounts import router as accounts_router
 from backend.common import error
+from backend.find import router as find_router
 from backend.plan import router as plan_router
 from backend.recipe import router as recipe_router
 from backend.shopping import router as shopping_router
@@ -44,6 +45,7 @@ async def login_gate(request: Request, call_next):
 
 app.include_router(accounts_router)
 app.include_router(recipe_router)
+app.include_router(find_router)
 app.include_router(plan_router)
 app.include_router(week_router)
 app.include_router(shopping_router)
